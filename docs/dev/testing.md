@@ -17,7 +17,7 @@ It covers:
 | --- | --- |
 | Column 75/25, locked | `create`, the split, `get()`, the split in dwindle, master and scrolling |
 | Frame and gap | the frame's inset, `gap` from the config (`-1`, `0`), the per-group `gap` |
-| Frame and background pixels | frame colour while focused and unfocused, background in the gap and the padding, `frame_size = 0` |
+| Frame and background pixels | frame colour while focused and unfocused, background in the gap and the padding, corner curve following `decoration:rounding`, `frame_size = 0` |
 | Joining | new windows stay out with `auto_join = false`; with `auto_join = true` a `members` lock keeps them out and `none` lets them in |
 | Moving and floating | the group changes workspace as one; floating one member floats the group with its split |
 | Fullscreen | a member alone; whole-group fullscreen keeps its split, monitor coverage and focus through next/previous; both fullscreen toggles exit it; later solo fullscreen still shows one member |
