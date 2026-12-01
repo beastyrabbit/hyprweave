@@ -144,6 +144,20 @@ SEAMY=$((($(field hw-stream '.at[1] + .size[1]') + $(field hw-chat '.at[1]')) / 
 check "frame drawn in the active colour" wait_for 3 pixel_is "$MIDX" "$FRAMEY" ff0000
 check "background fills the gap between members" pixel_is "$MIDX" "$SEAMY" 00ff00
 check "background fills the padding inside the frame" pixel_is "$MIDX" "$((FRAMEY + 6))" 00ff00
+# The frame's corner curve continues the window rounding: inner radius rounding + border + padding,
+# outer radius 6 more. With rounding 12 (radii 24/30) the point 11 px in from the frame's outer
+# corner on the diagonal lies on the frame; with rounding 0 (radii 12/18) it lies inside the frame.
+ROUNDING=$(ctl getoption decoration:rounding -j | jq .int)
+CORNERX=$(($(field hw-stream '.at[0]') - BORDER - 10 - 6))
+CORNERY=$((FRAMEY - 3))
+ctl eval 'hl.config({ decoration = { rounding = 12 } })' >/dev/null
+check "frame corner follows the window rounding" wait_for 3 pixel_is "$((CORNERX + 11))" "$((CORNERY + 11))" ff0000
+# 7 px in lies inside the background's box but outside both curves: neither frame nor background
+outside_curves() { local p; p=$(pixel "$1" "$2"); [[ $p =~ ^[0-9a-f]{6}$ && $p != ff0000 && $p != 00ff00 ]]; }
+check "frame and background corners are rounded" outside_curves "$((CORNERX + 7))" "$((CORNERY + 7))"
+ctl eval 'hl.config({ decoration = { rounding = 0 } })' >/dev/null
+check "frame corner tightens with rounding 0" wait_for 3 pixel_is "$((CORNERX + 11))" "$((CORNERY + 11))" 00ff00
+ctl eval "hl.config({ decoration = { rounding = $ROUNDING } })" >/dev/null
 ctl dispatch 'hl.dsp.focus({ window = "class:^hw-other$" })' >/dev/null
 check "frame turns inactive when focus leaves the group" wait_for 3 pixel_is "$MIDX" "$FRAMEY" 0000ff
 ctl eval 'hl.config({ plugin = { hyprweave = { frame_size = 0 } } })' >/dev/null

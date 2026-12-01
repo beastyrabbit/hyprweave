@@ -3,6 +3,7 @@
 #include "globals.hpp"
 
 #include <algorithm>
+#include <type_traits>
 
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
@@ -80,6 +81,17 @@ static CBox innerBox(const SGroup& state) {
     return {x1 - PAD.x, y1 - PAD.y, x2 - x1 + 2 * PAD.x, y2 - y1 + 2 * PAD.y};
 }
 
+// A window's corner radius as one number. Hyprland 0.57 returns a float; its main branch
+// (hyprwm/Hyprland@9faf58e) returns per-corner Math::SCornerRadii, and the frame uses their
+// largest for all four corners. A template, so only the branch for the installed Hyprland compiles.
+template <typename T>
+static double maxRadius(const T& rounding) {
+    if constexpr (std::is_arithmetic_v<T>)
+        return rounding;
+    else
+        return rounding.max();
+}
+
 void Weave::damageFrame(SGroup& state) {
     if (state.lastFrame.empty())
         return;
@@ -97,14 +109,18 @@ void CFrameDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, fl
     if (INNER.empty())
         return;
 
+    // frame and background take their curves from one member, whichever member draws: Hyprland's
+    // main branch clamps each window's rounding to that window's size
+    const auto HOST          = frameHost(*STATE);
+    const auto CURVES        = HOST ? HOST : W;
     const auto TOMONITOR     = [&](CBox box) { return box.translate(presentation.workspaceOffset + presentation.floatingOffset - pMonitor->m_position).scale(pMonitor->m_scale).round(); };
-    const auto ROUNDINGPOWER = W->presentation().roundingPower();
+    const auto ROUNDINGPOWER = CURVES->presentation().roundingPower();
     // like Hyprland's border: a curve `d` further out has radius r + d, less a correction for
     // rounding_power below 2, so nested curves stay parallel
     const auto OUTWARD = [&](double radius, double d) { return radius + d - d * (M_SQRT2 - 1) * std::max(2.0 - ROUNDINGPOWER, 0.0); };
     // the frame's inner edge follows the members' border curves, padding further out
     const auto PAD      = std::min(STATE->framePadding.x, STATE->framePadding.y);
-    const auto INNERRAD = OUTWARD(W->presentation().rounding(), W->presentation().borderSize() + PAD);
+    const auto INNERRAD = OUTWARD(maxRadius(CURVES->presentation().rounding()), CURVES->presentation().borderSize() + PAD);
 
     // the background goes under every member, so the first member drawn in this frame paints it
     if (CHyprColor bg{sc<uint64_t>(STATE->background.value_or(g_background->value()))}; bg.a > 0 && STATE->backgroundSeq != g_renderSeq) {
@@ -119,7 +135,7 @@ void CFrameDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, fl
         g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(rect));
     }
 
-    if (frameHost(*STATE) != W)
+    if (HOST != W)
         return;
 
     // frame and background are not part of any window's extents, so they damage their own old
