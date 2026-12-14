@@ -1,4 +1,5 @@
 #include "Internals.hpp"
+#include "HyprlandCompat.hpp"
 #include "Frame.hpp"
 #include "globals.hpp"
 
@@ -6,7 +7,6 @@
 #include <type_traits>
 
 #include <hyprland/src/desktop/state/FocusState.hpp>
-#include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/WindowRenderPresentation.hpp>
 #include <hyprland/src/render/pass/BorderPassElement.hpp>
@@ -96,7 +96,7 @@ void Weave::damageFrame(SGroup& state) {
     if (state.lastFrame.empty())
         return;
 
-    g_pHyprRenderer->damageBox(state.lastFrame.copy().expand(2));
+    Compat::renderer()->damageBox(state.lastFrame.copy().expand(2));
 }
 
 void CFrameDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, float const& a, const Render::SWindowRenderPresentation& presentation) {
@@ -132,7 +132,7 @@ void CFrameDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, fl
         rect.color         = bg;
         rect.round         = INNERRAD * pMonitor->m_scale;
         rect.roundingPower = ROUNDINGPOWER;
-        g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(rect));
+        Compat::renderer()->addPassElement(ctx, makeUnique<CRectPassElement>(rect));
     }
 
     if (HOST != W)
@@ -164,7 +164,7 @@ void CFrameDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, fl
     data.borderSize    = SIZE;
     data.window        = W;
 
-    g_pHyprRenderer->addPassElement(ctx, makeUnique<CBorderPassElement>(data));
+    Compat::renderer()->addPassElement(ctx, makeUnique<CBorderPassElement>(data));
 }
 
 eDecorationType CFrameDecoration::getDecorationType() {

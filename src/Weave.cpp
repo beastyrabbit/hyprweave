@@ -1,4 +1,5 @@
 #include "Internals.hpp"
+#include "HyprlandCompat.hpp"
 #include "Weave.hpp"
 #include "Frame.hpp"
 #include "globals.hpp"
@@ -12,7 +13,6 @@
 #include <hyprland/src/config/shared/workspace/WorkspaceRuleManager.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/layout/space/Space.hpp>
-#include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/decorations/IHyprWindowDecoration.hpp>
 #include <hyprland/src/workspace/HLWorkspace.hpp>
@@ -106,7 +106,7 @@ static void runLater(void* data) {
 static void later(std::function<void()> fn) {
     auto l    = std::make_unique<SLater>();
     l->fn     = std::move(fn);
-    l->source = wl_event_loop_add_idle(g_pCompositor->m_wlEventLoop, runLater, l.get());
+    l->source = wl_event_loop_add_idle(Compat::compositor()->m_wlEventLoop, runLater, l.get());
     g_later.push_back(std::move(l));
 }
 
@@ -172,7 +172,7 @@ static void hkUpdateWindowVisibility(CGroup* thisptr) {
     thisptr->m_target->recalc();
 
     for (const auto& w : MEMBERS)
-        g_pHyprRenderer->damageWindow(w);
+        Compat::renderer()->damageWindow(w);
 
     if (MEMBERS.size() <= 1)
         dissolveLater(thisptr);
