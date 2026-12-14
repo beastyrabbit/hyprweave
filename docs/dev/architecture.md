@@ -11,6 +11,7 @@ A hyprweave group is a native Hyprland `CGroup` plus a hyprweave layout tree. Th
 | File | Contents |
 | --- | --- |
 | `src/Internals.hpp` | The Hyprland headers with `private` and `protected` opened. Every source file includes it first. |
+| `src/HyprlandCompat.hpp` | Hyprland API that differs between 0.57.x and Hyprland main: the fullscreen controller's header path, and `Compat::renderer()` and `Compat::compositor()` for the renderer and compositor singletons. |
 | `src/Tree.{hpp,cpp}` | `SNode` (row, column, window) and the box maths: `layout`, `prune`, `append`. No core state. |
 | `src/Weave.{hpp,cpp}` | The registry of hyprweave groups (`SGroup`: weak group pointer, tree, lock), the hooks, and `create`, `setLock`, `dissolve`, `releaseAll`. |
 | `src/Frame.{hpp,cpp}` | `CFrameDecoration`, the border around a whole group. |
