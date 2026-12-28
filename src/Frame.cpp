@@ -96,7 +96,7 @@ void Weave::damageFrame(SGroup& state) {
     if (state.lastFrame.empty())
         return;
 
-    Compat::renderer()->damageBox(state.lastFrame.copy().expand(2));
+    Compat::damageBox(state.lastFrame.copy().expand(2));
 }
 
 void CFrameDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, float const& a, const Render::SWindowRenderPresentation& presentation) {
