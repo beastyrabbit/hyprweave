@@ -16,6 +16,13 @@
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #endif
 
+// Hyprland main moved the damage API off the renderer into free functions in Monitor::Damage
+// (hyprwm/Hyprland@e93f3d3, @faf5181, @36b4aa1).
+#if __has_include(<hyprland/src/output/Damage.hpp>)
+#include <hyprland/src/output/Damage.hpp>
+#define HYPRWEAVE_MONITOR_DAMAGE 1
+#endif
+
 // Hyprland main replaced the globals g_pHyprRenderer and g_pCompositor with Render::renderer()
 // and Core::compositor() (hyprwm/Hyprland@3113395, @b14fb45), and moved CCompositor into Core.
 // The templates below are declared, never defined or called: where the real accessor exists,
@@ -52,5 +59,21 @@ namespace Weave::Compat {
             return g_pCompositor;
         else
             return Core::compositor();
+    }
+
+    inline void damageBox(const CBox& box) {
+#ifdef HYPRWEAVE_MONITOR_DAMAGE
+        Monitor::Damage::box(box);
+#else
+        renderer()->damageBox(box);
+#endif
+    }
+
+    inline void damageWindow(PHLWINDOW window) {
+#ifdef HYPRWEAVE_MONITOR_DAMAGE
+        Monitor::Damage::window(window);
+#else
+        renderer()->damageWindow(window);
+#endif
     }
 }

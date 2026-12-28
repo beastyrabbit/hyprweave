@@ -172,7 +172,7 @@ static void hkUpdateWindowVisibility(CGroup* thisptr) {
     thisptr->m_target->recalc();
 
     for (const auto& w : MEMBERS)
-        Compat::renderer()->damageWindow(w);
+        Compat::damageWindow(w);
 
     if (MEMBERS.size() <= 1)
         dissolveLater(thisptr);
